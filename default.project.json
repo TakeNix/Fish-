@@ -53,11 +53,17 @@
     "Lighting": {
       "$properties": {
         "Ambient": [
-          0,
-          0,
-          0
+          0.08,
+          0.28,
+          0.34
         ],
-        "Brightness": 2,
+        "OutdoorAmbient": [
+          0.03,
+          0.12,
+          0.2
+        ],
+        "Brightness": 1.5,
+        "ClockTime": 13.5,
         "GlobalShadows": true,
         "Outlines": false,
         "Technology": "Voxel"
