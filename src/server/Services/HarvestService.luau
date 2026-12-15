@@ -1,11 +1,7 @@
--- Shared harvest handler for coral, algae, shells and future resource nodes.
--- Tag resource BaseParts with HarvestNode.
--- Attributes: ResourceType, Remaining, YieldPerHarvest, InteractionMode.
--- Modes: Prompt (quick), Hold (longer interaction), Tool (requires ReefCollector equipped).
+-- Server-authoritative harvesting for tagged reef nodes.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
-
 local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
 
 local HarvestService = {}
@@ -13,18 +9,15 @@ local initialized = false
 local playerDataService
 local lastHarvestAt = {}
 
-local function getNumberAttribute(node, name, fallback)
+local function numberAttribute(node, name, fallback)
 	local value = node:GetAttribute(name)
-	if typeof(value) ~= "number" or value ~= value then
-		return fallback
-	end
+	if typeof(value) ~= "number" or value ~= value then return fallback end
 	return value
 end
 
 local function hasRequiredTool(player)
 	local character = player.Character
-	if not character then return false end
-	local tool = character:FindFirstChild(GameConfig.HarvestToolName)
+	local tool = character and character:FindFirstChild(GameConfig.HarvestToolName)
 	return tool ~= nil and tool:IsA("Tool")
 end
 
@@ -33,28 +26,23 @@ local function harvest(player, node)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not root or (root.Position - node.Position).Magnitude > GameConfig.HarvestPromptDistance + 2 then return end
-
 	local mode = node:GetAttribute("InteractionMode") or "Prompt"
 	if mode == "Tool" and not hasRequiredTool(player) then return end
 	if mode ~= "Prompt" and mode ~= "Hold" and mode ~= "Tool" then return end
+	local resourceType = node:GetAttribute("ResourceType") or "Coral"
+	if not table.find(GameConfig.ResourceTypes, resourceType) then return end
 
 	local now = os.clock()
-	local cooldown = getNumberAttribute(node, "HarvestCooldown", GameConfig.HarvestCooldown)
-	local playerTimes = lastHarvestAt[player]
-	if not playerTimes then
-		playerTimes = {}
-		lastHarvestAt[player] = playerTimes
-	end
+	local cooldown = numberAttribute(node, "HarvestCooldown", GameConfig.HarvestCooldown)
+	local playerTimes = lastHarvestAt[player] or {}
+	lastHarvestAt[player] = playerTimes
 	if playerTimes[node] and now - playerTimes[node] < cooldown then return end
 
-	local remaining = getNumberAttribute(node, "Remaining", 100)
-	if remaining <= 0 then return end
-	local requested = math.max(0, math.floor(getNumberAttribute(node, "YieldPerHarvest", GameConfig.DefaultHarvestAmount)))
-	if requested == 0 then return end
-
-	local accepted = playerDataService.AddResources(player, math.min(requested, remaining))
+	local remaining = numberAttribute(node, "Remaining", 100)
+	local requested = math.max(0, math.floor(numberAttribute(node, "YieldPerHarvest", GameConfig.DefaultHarvestAmount)))
+	if remaining <= 0 or requested <= 0 then return end
+	local accepted = playerDataService.AddResource(player, resourceType, math.min(requested, remaining))
 	if accepted <= 0 then return end
-
 	playerTimes[node] = now
 	local left = remaining - accepted
 	node:SetAttribute("Remaining", left)
@@ -64,11 +52,10 @@ end
 
 local function attachHarvestPrompt(node)
 	if not node:IsA("BasePart") then
-		warn("[Fish] HarvestNode tag must be placed on a BasePart:", node:GetFullName())
+		warn("[Fish] HarvestNode tag must be on a BasePart:", node:GetFullName())
 		return
 	end
 	if node:FindFirstChild("HarvestPrompt") then return end
-
 	local mode = node:GetAttribute("InteractionMode") or "Prompt"
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "HarvestPrompt"
@@ -78,22 +65,15 @@ local function attachHarvestPrompt(node)
 	prompt.MaxActivationDistance = GameConfig.HarvestPromptDistance
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = node
-	prompt.Triggered:Connect(function(player)
-		harvest(player, node)
-	end)
+	prompt.Triggered:Connect(function(player) harvest(player, node) end)
 end
 
 function HarvestService.Init(dataService)
 	if initialized then return end
 	initialized = true
 	playerDataService = dataService
-	for _, node in ipairs(CollectionService:GetTagged("HarvestNode")) do
-		attachHarvestPrompt(node)
-	end
+	for _, node in ipairs(CollectionService:GetTagged("HarvestNode")) do attachHarvestPrompt(node) end
 	CollectionService:GetInstanceAddedSignal("HarvestNode"):Connect(attachHarvestPrompt)
-	Players.PlayerRemoving:Connect(function(player)
-		lastHarvestAt[player] = nil
-	end)
+	Players.PlayerRemoving:Connect(function(player) lastHarvestAt[player] = nil end)
 end
-
 return HarvestService
