@@ -1,11 +1,10 @@
--- Server entry point. The init.server.luau file turns this directory into the Server Script.
--- Its sibling folders (including Services) are children of this Script, not of script.Parent.
+-- Server entry point. This directory becomes the Server Script in Rojo.
 local Services = script:WaitForChild("Services")
-
 local PlayerDataService = require(Services:WaitForChild("PlayerDataService"))
 local HarvestService = require(Services:WaitForChild("HarvestService"))
+local VendorService = require(Services:WaitForChild("VendorService"))
 
 PlayerDataService.Init()
 HarvestService.Init(PlayerDataService)
-
-print("[Fish] Server systems initialized.")
+VendorService.Init(PlayerDataService)
+print("[Fish] Inventory, harvesting and reef vendor initialized.")
