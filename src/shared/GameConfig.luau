@@ -8,6 +8,19 @@ local GameConfig = {
 	ShellHoldDuration = 1.1,
 	HarvestCooldown = 0.45,
 	HarvestToolName = "ReefCollector",
-}
 
+	ResourceTypes = { "Coral", "Algae", "Shell" },
+	ResourceDisplayNames = {
+		Coral = "Coral fragments",
+		Algae = "Algae",
+		Shell = "Shells",
+	},
+	ResourceSellValues = {
+		Coral = 2,
+		Algae = 4,
+		Shell = 3,
+	},
+	VendorName = "ReefTrader",
+	VendorPromptDistance = 12,
+}
 return GameConfig
