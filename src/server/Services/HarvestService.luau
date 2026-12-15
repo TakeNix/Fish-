@@ -33,8 +33,15 @@ local function attachHarvestPrompt(node)
 			return
 		end
 
+		-- Validate proximity on the server instead of trusting the client.
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if not root or (root.Position - node.Position).Magnitude > GameConfig.HarvestPromptDistance + 2 then
+			return
+		end
+
 		local remaining = node:GetAttribute("Remaining")
-		if typeof(remaining) ~= "number" then
+		if typeof(remaining) ~= "number" or remaining ~= remaining then
 			remaining = 100
 		end
 		if remaining <= 0 then
@@ -42,8 +49,12 @@ local function attachHarvestPrompt(node)
 		end
 
 		local requested = node:GetAttribute("YieldPerHarvest")
-		if typeof(requested) ~= "number" then
+		if typeof(requested) ~= "number" or requested ~= requested then
 			requested = GameConfig.DefaultHarvestAmount
+		end
+		requested = math.max(0, math.floor(requested))
+		if requested == 0 then
+			return
 		end
 
 		local accepted = playerDataService.AddResources(player, math.min(requested, remaining))
