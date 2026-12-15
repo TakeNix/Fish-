@@ -5,6 +5,9 @@ local GameConfig = {
 	DefaultHarvestAmount = 3,
 	HarvestPromptDistance = 12,
 	HarvestPromptHoldDuration = 0.35,
+	ShellHoldDuration = 1.1,
+	HarvestCooldown = 0.45,
+	HarvestToolName = "ReefCollector",
 }
 
 return GameConfig
