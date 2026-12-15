@@ -8,11 +8,24 @@ A submarine exploration and collection prototype built with Luau and Rojo.
 - A categorized backpack with a shared capacity.
 - An automatically delivered ReefCollector tool for Tool-mode algae nodes.
 - A Reef Trader NPC with a dialogue and a sell-all exchange for Pearls.
+- A compact test area with three preconfigured, floating-labeled resource blocks.
 - A lightweight HUD and backpack window. This is temporary prototype UI and can be replaced later.
 
-## Set up resource nodes in Roblox Studio
+## Quick test area
 
-Create a Part in Workspace. Add the CollectionService tag `HarvestNode` and these Attributes:
+When the server starts, it automatically creates a model named `FishTestArea` in Workspace, near the Reef Trader. The blocks already have the required CollectionService tag and Attributes, so you do not need to create or configure them manually.
+
+- **CORAL (red):** press the interaction key once.
+- **ALGAE (green):** equip `ReefCollector` first, then interact.
+- **SHELL (sand):** hold the interaction key until the prompt completes.
+
+Each block has a floating label explaining its test. Open BACKPACK to check the collected quantities. The Reef Trader is nearby; use its Talk prompt to exchange all materials for Pearls.
+
+The test area is created only once per server session. To remove it later, delete the `TestAreaService.Init()` call from `src/server/init.server.luau` and remove `src/server/Services/TestAreaService.luau`.
+
+## Custom resource nodes
+
+To add another resource node manually, create a Part in Workspace, add the CollectionService tag `HarvestNode`, and set these Attributes:
 
 | Attribute | Type | Example |
 |---|---|---|
@@ -21,11 +34,7 @@ Create a Part in Workspace. Add the CollectionService tag `HarvestNode` and thes
 | YieldPerHarvest | Number | 3 |
 | InteractionMode | String | Prompt / Hold / Tool |
 
-- Coral: `Prompt` (quick interaction).
-- Shell: `Hold` (hold the prompt).
-- Algae: `Tool` (equip `ReefCollector`, then use the prompt).
-
-The server checks the resource type, distance, equipped tool, remaining stock and backpack capacity.
+Set the Attributes before adding the tag so the prompt is created with the correct interaction mode.
 
 ## Reef Trader
 
@@ -49,14 +58,14 @@ The backpack starts with capacity 25 total items shared across all resource type
 1. Run `git pull origin main` in the local project.
 2. Keep `rojo serve` running and connect the Rojo plugin in Studio.
 3. Start Play mode.
-4. Add three tagged Parts to Workspace with the attributes above, or use existing test nodes.
-5. Collect coral, shells and algae; open BACKPACK to verify the separate stacks.
-6. Visit the automatically spawned Reef Trader and use Talk.
+4. Find the labeled `FISH - TEST AREA` platform; the three resource blocks are already configured.
+5. Collect each resource and open BACKPACK to verify the separate stacks.
+6. Visit the nearby Reef Trader and use Talk.
 7. Exchange all materials and verify that the stacks reset and Pearls increase.
 
 ## Prototype limitations
 
 - Player inventory and Pearls are session-only and reset when the server closes. DataStore saving is not implemented yet.
-- The NPC and interface are temporary blockout assets; replace their appearance later without changing the service contracts.
+- The NPC, test blocks and interface are temporary blockout assets; replace their appearance later without changing the service contracts.
 - Selling is currently all-at-once; individual item selection and upgrades are future work.
 - No quest tracker or collection missions are created by these systems.
