@@ -8,27 +8,54 @@ local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild
 local PlayerDataService = {}
 local initialized = false
 
-local function giveHarvestTool(player)
-	local backpack = player:WaitForChild("Backpack")
-	if backpack:FindFirstChild(GameConfig.HarvestToolName) then return end
+local function createHarvestTool(parent)
 	local tool = Instance.new("Tool")
 	tool.Name = GameConfig.HarvestToolName
-	tool.ToolTip = "Use this tool to gather algae and other attached resources."
+	tool.ToolTip = "Equip this tool to harvest algae."
 	tool.RequiresHandle = true
 	tool.CanBeDropped = false
+
 	local handle = Instance.new("Part")
 	handle.Name = "Handle"
 	handle.Size = Vector3.new(0.35, 2, 0.35)
 	handle.Color = Color3.fromRGB(65, 145, 135)
 	handle.Material = Enum.Material.SmoothPlastic
 	handle.CanCollide = false
+	handle.CanTouch = false
+	handle.CanQuery = false
 	handle.Massless = true
 	handle.Parent = tool
-	tool.Parent = backpack
+
+	tool.Parent = parent
+	return tool
+end
+
+local function playerHasToolEquippedOrStored(player, backpack)
+	local character = player.Character
+	return backpack:FindFirstChild(GameConfig.HarvestToolName) ~= nil
+		or (character and character:FindFirstChild(GameConfig.HarvestToolName) ~= nil)
+end
+
+local function giveHarvestTool(player)
+	local backpack = player:WaitForChild("Backpack")
+	local starterGear = player:WaitForChild("StarterGear")
+
+	-- StarterGear keeps the tool available after the player respawns.
+	local template = starterGear:FindFirstChild(GameConfig.HarvestToolName)
+	if not template then
+		template = createHarvestTool(starterGear)
+	end
+
+	-- StarterGear is copied to Backpack on spawn. Also cover players whose
+	-- character already spawned before this service finished initializing.
+	if not playerHasToolEquippedOrStored(player, backpack) then
+		template:Clone().Parent = backpack
+	end
 end
 
 local function initializePlayer(player)
-	task.spawn(giveHarvestTool, player)
+	giveHarvestTool(player)
+
 	if player:GetAttribute("ResourceCount") == nil then
 		player:SetAttribute("ResourceCount", 0)
 	end
@@ -48,7 +75,7 @@ function PlayerDataService.Init()
 
 	Players.PlayerAdded:Connect(initializePlayer)
 	for _, player in ipairs(Players:GetPlayers()) do
-		initializePlayer(player)
+		task.spawn(initializePlayer, player)
 	end
 end
 
