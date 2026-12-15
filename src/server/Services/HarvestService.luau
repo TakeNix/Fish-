@@ -40,8 +40,12 @@ local function harvest(player, node)
 
 	local now = os.clock()
 	local cooldown = getNumberAttribute(node, "HarvestCooldown", GameConfig.HarvestCooldown)
-	local key = tostring(player.UserId) .. ":" .. node:GetDebugId()
-	if lastHarvestAt[key] and now - lastHarvestAt[key] < cooldown then return end
+	local playerTimes = lastHarvestAt[player]
+	if not playerTimes then
+		playerTimes = {}
+		lastHarvestAt[player] = playerTimes
+	end
+	if playerTimes[node] and now - playerTimes[node] < cooldown then return end
 
 	local remaining = getNumberAttribute(node, "Remaining", 100)
 	if remaining <= 0 then return end
@@ -51,7 +55,7 @@ local function harvest(player, node)
 	local accepted = playerDataService.AddResources(player, math.min(requested, remaining))
 	if accepted <= 0 then return end
 
-	lastHarvestAt[key] = now
+	playerTimes[node] = now
 	local left = remaining - accepted
 	node:SetAttribute("Remaining", left)
 	local prompt = node:FindFirstChild("HarvestPrompt")
@@ -88,10 +92,7 @@ function HarvestService.Init(dataService)
 	end
 	CollectionService:GetInstanceAddedSignal("HarvestNode"):Connect(attachHarvestPrompt)
 	Players.PlayerRemoving:Connect(function(player)
-		local prefix = tostring(player.UserId) .. ":"
-		for key in pairs(lastHarvestAt) do
-			if string.sub(key, 1, #prefix) == prefix then lastHarvestAt[key] = nil end
-		end
+		lastHarvestAt[player] = nil
 	end)
 end
 
