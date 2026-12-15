@@ -13,7 +13,8 @@ The initial gameplay loop is being built in small, testable pieces:
 
 The first code milestone adds:
 - Server-owned player resource, capacity, and Pearl attributes.
-- Tagged harvest nodes with ProximityPrompts.
+- Tagged harvest nodes with resource-specific ProximityPrompt interactions.
+- A lightweight `ReefCollector` tool for tool-gated resources.
 - A small HUD that displays the player's current resources and Pearls.
 
 ## Add a harvest node in Roblox Studio
@@ -24,7 +25,16 @@ The first code milestone adds:
    - `ResourceType` (String): for example `Coral`.
    - `Remaining` (Number): for example `100`.
    - `YieldPerHarvest` (Number): for example `3`.
-4. Start a Play test. Approach the Part and use its Collect prompt.
+   - `InteractionMode` (String): `Prompt`, `Hold`, or `Tool`.
+4. Start a Play test and approach the Part.
+
+## Resource interaction variants
+
+- Coral: `InteractionMode = Prompt` (or omit the attribute). Approach and press Collect.
+- Shells: `InteractionMode = Hold`. Hold the interaction a little longer.
+- Algae: `InteractionMode = Tool`. Equip the automatically provided `ReefCollector` tool, approach the algae and use the prompt. The server checks that the tool is equipped before granting resources.
+
+All variants share the same server-side capacity, remaining-resource and reward validation.
 
 If no attributes are added, the node defaults to 100 remaining units and 3 units per harvest.
 
