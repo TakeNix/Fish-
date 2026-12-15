@@ -2,51 +2,61 @@
 
 A submarine exploration and collection prototype built with Luau and Rojo.
 
-## First playable foundation
+## Current playable systems
 
-The initial gameplay loop is being built in small, testable pieces:
+- Server-authoritative harvesting for Coral, Algae and Shell resources.
+- A categorized backpack with a shared capacity.
+- An automatically delivered ReefCollector tool for Tool-mode algae nodes.
+- A Reef Trader NPC with a dialogue and a sell-all exchange for Pearls.
+- A lightweight HUD and backpack window. This is temporary prototype UI and can be replaced later.
 
-1. Explore the reef.
-2. Harvest reef materials from resource nodes.
-3. Store materials up to the player's capacity.
-4. Later, exchange materials for Pearls and use them for upgrades.
+## Set up resource nodes in Roblox Studio
 
-The first code milestone adds:
-- Server-owned player resource, capacity, and Pearl attributes.
-- Tagged harvest nodes with resource-specific ProximityPrompt interactions.
-- A lightweight `ReefCollector` tool for tool-gated resources.
-- A small HUD that displays the player's current resources and Pearls.
+Create a Part in Workspace. Add the CollectionService tag `HarvestNode` and these Attributes:
 
-## Add a harvest node in Roblox Studio
+| Attribute | Type | Example |
+|---|---|---|
+| ResourceType | String | Coral / Algae / Shell |
+| Remaining | Number | 100 |
+| YieldPerHarvest | Number | 3 |
+| InteractionMode | String | Prompt / Hold / Tool |
 
-1. Create a Part in Workspace and give it a visible reef/coral appearance.
-2. Add the CollectionService tag `HarvestNode` to that Part.
-3. Add these Attributes to the Part:
-   - `ResourceType` (String): for example `Coral`.
-   - `Remaining` (Number): for example `100`.
-   - `YieldPerHarvest` (Number): for example `3`.
-   - `InteractionMode` (String): `Prompt`, `Hold`, or `Tool`.
-4. Start a Play test and approach the Part.
+- Coral: `Prompt` (quick interaction).
+- Shell: `Hold` (hold the prompt).
+- Algae: `Tool` (equip `ReefCollector`, then use the prompt).
 
-## Resource interaction variants
+The server checks the resource type, distance, equipped tool, remaining stock and backpack capacity.
 
-- Coral: `InteractionMode = Prompt` (or omit the attribute). Approach and press Collect.
-- Shells: `InteractionMode = Hold`. Hold the interaction a little longer.
-- Algae: `InteractionMode = Tool`. Equip the automatically provided `ReefCollector` tool, approach the algae and use the prompt. The server checks that the tool is equipped before granting resources.
+## Reef Trader
 
-All variants share the same server-side capacity, remaining-resource and reward validation.
+The server automatically creates a temporary NPC named `ReefTrader` at world position (0, 0, -22). Walk to the counter and use the Talk prompt. The dialogue offers an all-materials exchange.
 
-If no attributes are added, the node defaults to 100 remaining units and 3 units per harvest.
+Prototype exchange values:
+- Coral: 2 Pearls each.
+- Algae: 4 Pearls each.
+- Shell: 3 Pearls each.
 
-## Current prototype limitations
+The server verifies that the player is near the trader before selling. The exchange empties the backpack's material stacks and adds Pearls.
 
-- Player progression is session-only; it is not saved between sessions yet.
-- The first milestone does not include selling, upgrades, fish companions, combat, or the full underwater movement controller.
-- Harvest rewards and player capacity are handled on the server. The client HUD only displays replicated attributes.
+To move the trader, edit the positions in `src/server/Services/VendorService.luau`. To change values, edit `ResourceSellValues` in `src/shared/GameConfig.luau`.
 
-## Project layout
+## Backpack
 
-- `src/server`: authoritative gameplay systems.
-- `src/server/Services`: server services for player progression and harvesting.
-- `src/shared`: shared configuration and reusable modules.
-- `src/client`: player-facing interface and client presentation.
+The backpack starts with capacity 25 total items shared across all resource types. The HUD button opens the categorized backpack. Harvesting stops when the shared capacity is full.
+
+## Test instructions
+
+1. Run `git pull origin main` in the local project.
+2. Keep `rojo serve` running and connect the Rojo plugin in Studio.
+3. Start Play mode.
+4. Add three tagged Parts to Workspace with the attributes above, or use existing test nodes.
+5. Collect coral, shells and algae; open BACKPACK to verify the separate stacks.
+6. Visit the automatically spawned Reef Trader and use Talk.
+7. Exchange all materials and verify that the stacks reset and Pearls increase.
+
+## Prototype limitations
+
+- Player inventory and Pearls are session-only and reset when the server closes. DataStore saving is not implemented yet.
+- The NPC and interface are temporary blockout assets; replace their appearance later without changing the service contracts.
+- Selling is currently all-at-once; individual item selection and upgrades are future work.
+- No quest tracker or collection missions are created by these systems.
