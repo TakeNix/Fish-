@@ -2,27 +2,29 @@
   "name": "Fish-",
   "tree": {
     "$className": "DataModel",
-
     "ReplicatedStorage": {
       "Shared": {
         "$path": "src/shared"
       }
     },
-
     "ServerScriptService": {
       "Server": {
         "$path": "src/server"
       }
     },
-
     "StarterPlayer": {
+      "$properties": {
+        "EnableMouseLockOption": true,
+        "CameraMode": "Classic",
+        "DevComputerMovementMode": "UserChoice",
+        "DevTouchMovementMode": "UserChoice"
+      },
       "StarterPlayerScripts": {
         "Client": {
           "$path": "src/client"
         }
       }
     },
-
     "Workspace": {
       "$properties": {
         "FilteringEnabled": true
@@ -31,42 +33,64 @@
         "$className": "Part",
         "$properties": {
           "Anchored": true,
-          "Color": [
-            0.38823,
-            0.37254,
-            0.38823
-          ],
+          "Color": [0.38823, 0.37254, 0.38823],
           "Locked": true,
-          "Position": [
-            0,
-            -10,
-            0
-          ],
-          "Size": [
-            512,
-            20,
-            512
-          ]
+          "Position": [0, -10, 0],
+          "Size": [512, 20, 512]
         }
       }
     },
     "Lighting": {
       "$properties": {
-        "Ambient": [
-          0.08,
-          0.28,
-          0.34
-        ],
-        "OutdoorAmbient": [
-          0.03,
-          0.12,
-          0.2
-        ],
-        "Brightness": 1.5,
-        "ClockTime": 13.5,
+        "Ambient": [0.16, 0.29, 0.34],
+        "OutdoorAmbient": [0.25, 0.39, 0.44],
+        "Brightness": 2,
+        "ClockTime": 14,
+        "ExposureCompensation": 0.05,
+        "EnvironmentDiffuseScale": 0.35,
+        "EnvironmentSpecularScale": 0.55,
+        "FogColor": [0.16, 0.39, 0.46],
+        "FogStart": 0,
+        "FogEnd": 650,
         "GlobalShadows": true,
+        "ShadowSoftness": 0.35,
         "Outlines": false,
-        "Technology": "Voxel"
+        "Technology": "Future"
+      },
+      "OceanAtmosphere": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.18,
+          "Offset": 0.1,
+          "Color": [0.55, 0.78, 0.82],
+          "Decay": [0.16, 0.34, 0.42],
+          "Glare": 0.08,
+          "Haze": 0.8
+        }
+      },
+      "OceanColor": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Brightness": 0.02,
+          "Contrast": 0.08,
+          "Saturation": -0.06,
+          "TintColor": [0.88, 0.97, 1]
+        }
+      },
+      "SoftBloom": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.12,
+          "Size": 24,
+          "Threshold": 1.4
+        }
+      },
+      "Sunbeams": {
+        "$className": "SunRaysEffect",
+        "$properties": {
+          "Intensity": 0.035,
+          "Spread": 0.65
+        }
       }
     },
     "SoundService": {
