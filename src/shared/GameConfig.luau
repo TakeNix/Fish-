@@ -8,6 +8,7 @@ local GameConfig = {
 	ShellHoldDuration = 1.1,
 	HarvestCooldown = 0.45,
 	HarvestToolName = "ReefCollector",
+	SprintMultiplier = 1.4,
 
 	ResourceTypes = { "Coral", "Algae", "Shell" },
 	ResourceDisplayNames = {
