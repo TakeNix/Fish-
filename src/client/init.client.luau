@@ -6,6 +6,9 @@ local playerGui = player:WaitForChild("PlayerGui")
 local GameConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GameConfig"))
 local vendorEvent = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("VendorEvent")
 
+-- Shift remains reserved for Roblox Shift Lock; sprint uses LeftControl / a mobile action button.
+require(script:WaitForChild("SprintController"))
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "FishHUD"
 gui.ResetOnSpawn = false
